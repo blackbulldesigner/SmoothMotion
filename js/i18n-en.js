@@ -24,10 +24,12 @@
     'para': 'for',
     'editar en After Effects.': 'editing in After Effects.',
     'Motion Graphics.': 'Motion Graphics.',
-    'SmoothMotion no es un panel — son 15 paneles profesionales que trabajan como uno solo dentro de After Effects. Curvas de ease, animación de texto ilimitada, carruseles 3D, tipografía, composición, FX, color, alineación, guías y más. Todo tu flujo de trabajo, en una sola suite.':
-      'SmoothMotion is not one panel — it is 14 professional panels that work as one inside After Effects. Ease curves, text animation, typography, compositing, FX, color, alignment, guides and more. Your whole Motion Graphics workflow, in a single suite.',
+    'SmoothMotion no es un panel — son': 'SmoothMotion is not one panel — it is',
+    '{n} paneles profesionales': '{n} professional panels',
+    'que trabajan como uno solo dentro de After Effects. Curvas de ease, animación de texto ilimitada, carruseles 3D, tipografía, composición, FX, color, alineación, guías y más. Todo tu flujo de trabajo, en una sola suite.':
+      'that work as one inside After Effects. Ease curves, unlimited text animation, 3D carousels, typography, compositing, FX, color, alignment, guides and more. Your whole workflow, in a single suite.',
     'Comprar para After Effects': 'Buy for After Effects',
-    'Ver los 15 paneles ▸': 'See all 15 panels ▸',
+    'Ver los {n} paneles ▸': 'See all {n} panels ▸',
     'paneles': 'panels',
     'animaciones de texto': 'text animations',
     'suite unificada': 'unified suite',
@@ -38,15 +40,16 @@
 
     /* ── Playground ──────────────────────────────────────────────────── */
     'La familia SmoothMotion': 'The SmoothMotion family',
-    'Dieciséis paneles reales, en tu navegador.': 'Fifteen real panels, in your browser.',
+    'Dieciséis paneles reales, en tu navegador.': 'Sixteen real panels, in your browser.',
     'No son fotos ni vídeos: es la interfaz real de cada panel corriendo en vivo. Elige uno, navégalo, cambia de pestaña y arrastra la curva. Las acciones que tocan After Effects están en modo demo — pero el HUD es 100% auténtico.':
       'These are not screenshots or videos: it is each panel\'s real interface running live. Pick one, browse it, switch tabs and drag the curve. Actions that touch After Effects are in demo mode — but the HUD is 100% authentic.',
     'Cargando panel…': 'Loading panel…',
     '● en vivo': '● live',
     'Ver paquetes': 'See packages',
-    'Consejo: en SmoothCurves arrastra los puntos de la curva; en SmoothComp haz clic en las capas; en SmoothGuides cambia entre pestañas.':
-      'Tip: in SmoothCurves drag the curve points; in SmoothComp click the layers; in SmoothGuides switch between tabs.',
-    'Consejo:': 'Tip:',
+    'Consejo: en': 'Tip: in',
+    'arrastra los puntos de la curva; en': 'drag the curve points; in',
+    'haz clic en las capas; en': 'click the layers; in',
+    'cambia entre pestañas.': 'switch between tabs.',
 
     /* ── Descripciones de paneles (playground) ───────────────────────── */
     'Editor de curvas de ease': 'Ease curve editor',
@@ -161,8 +164,8 @@
     'Por qué SmoothMotion': 'Why SmoothMotion',
     'Pensado para animar más rápido': 'Built to animate faster',
     'Todo en un panel': 'Everything in one panel',
-    'Los 15 paneles conviven en una sola ventana con pestañas, o se acoplan por separado donde quieras dentro de After Effects. Tu espacio de trabajo, tus reglas.':
-      'All 14 panels live in a single tabbed window, or dock separately wherever you want inside After Effects. Your workspace, your rules.',
+    'Los {n} paneles conviven en una sola ventana con pestañas, o se acoplan por separado donde quieras dentro de After Effects. Tu espacio de trabajo, tus reglas.':
+      'All {n} panels live in a single tabbed window, or dock separately wherever you want inside After Effects. Your workspace, your rules.',
     'Activa la sincronización en vivo y cada ajuste de la curva se aplica automáticamente a los keyframes seleccionados. Sin clics extra.':
       'Turn on live sync and every curve tweak is automatically applied to the selected keyframes. No extra clicks.',
     'EXPR o KEYS, tú eliges': 'EXPR or KEYS, you choose',
@@ -181,9 +184,11 @@
     /* ── About ───────────────────────────────────────────────────────── */
     'Quién está detrás': 'Who is behind it',
     'Hola, soy': 'Hi, I\'m',
-    'Soy editor de vídeo con 6 años de experiencia y me especializo en After Effects. Llevo mucho tiempo trabajando en esta herramienta para facilitarle la vida a editores como yo.':
-      'I\'m a video editor with 6 years of experience and I specialize in After Effects. I\'ve been working on this tool for a long time to make life easier for editors like me.',
-    '6 años de experiencia': '6 years of experience',
+    'Soy editor de vídeo con': 'I\'m a video editor with',
+    '{n} años de experiencia': '{n} years of experience',
+    'y me especializo en': 'and I specialize in',
+    '. Llevo mucho tiempo trabajando en esta herramienta para facilitarle la vida a editores como yo.':
+      '. I\'ve been working on this tool for a long time to make life easier for editors like me.',
     'SmoothMotion nace de mi propio flujo de trabajo: cada panel resuelve algo que me hacía perder tiempo en el día a día.':
       'SmoothMotion was born from my own workflow: every panel solves something that used to waste my time day after day.',
     'Ver mis redes ↗': 'See my socials ↗',
@@ -205,13 +210,10 @@
     'Comprar Studio': 'Buy Studio',
     'Todo lo de Starter': 'Everything in Starter',
     'Todo lo de Pro': 'Everything in Pro',
-    '3 paneles': '3 panels',
-    '7 paneles': '7 panels',
-    '15 paneles': '15 panels',
-    '15 paneles · todo': '15 panels · everything',
-    'Desde $30': 'From $30',
-    'Desde $50': 'From $50',
-    'Desde $70': 'From $70',
+    '{n} paneles': '{n} panels',
+    '{n} paneles · todo': '{n} panels · everything',
+    'Desde ${n}': 'From ${n}',
+    'Precio normal ${n}': 'Regular price ${n}',
     'Incluido en el paquete Starter': 'Included in the Starter package',
     'Incluido en el paquete Pro': 'Included in the Pro package',
     'Incluido en el paquete Studio': 'Included in the Studio package',
@@ -223,7 +225,9 @@
     'Ver precios y comprar': 'See pricing and buy',
     'Ver manual de usuario': 'View user manual',
     'La única herramienta que necesitas para editar en Adobe After Effects.':
-      'The all-in-one Motion Graphics suite for Adobe After Effects.',
+      'The only tool you need to edit in Adobe After Effects.',
+    'v{n}.{n}.{n} · {n} paneles · Windows & macOS · After Effects {n}+':
+      'v{n}.{n}.{n} · {n} panels · Windows & macOS · After Effects {n}+',
     '© 2026 SmoothMotion. Todos los derechos reservados.':
       '© 2026 SmoothMotion. All rights reserved.',
     'Manual de usuario': 'User manual',
@@ -236,12 +240,14 @@
     /* ── Meta (SEO) ──────────────────────────────────────────────────── */
     'SmoothMotion — La suite todo-en-uno para Motion Graphics en After Effects':
       'SmoothMotion — The all-in-one Motion Graphics suite for After Effects',
-    'SmoothMotion v6: 15 paneles profesionales para After Effects. La única herramienta que necesitas para editar: curvas de ease, texto ilimitado, carruseles 3D, tipografía, composición, FX, color, alineación, guías y export.':
-      'SmoothMotion v6: 15 professional panels for After Effects. The only tool you need to edit: ease curves, unlimited text, 3D carousels, typography, compositing, FX, color, alignment, guides and export.',
+    'SmoothMotion v{n}: {n} paneles profesionales para After Effects. La única herramienta que necesitas para editar.':
+      'SmoothMotion v{n}: {n} professional panels for After Effects. The only tool you need to edit.',
+    'SmoothMotion v{n}: {n} paneles profesionales para After Effects. La única herramienta que necesitas para editar: curvas de ease, texto ilimitado, carruseles {n}D, tipografía, composición, FX, color, alineación, guías y export.':
+      'SmoothMotion v{n}: {n} professional panels for After Effects. The only tool you need to edit: ease curves, unlimited text, {n}D carousels, typography, compositing, FX, color, alignment, guides and export.',
     'SmoothMotion v5: 14 paneles profesionales para After Effects. Curvas de ease, texto, tipografía, composición, FX, color, alineación, guías, anchor point y export.':
       'SmoothMotion v5: 14 professional panels for After Effects. Ease curves, text, typography, compositing, FX, color, alignment, guides, anchor point and export.',
-    '15 paneles profesionales. Todo tu flujo de edición y Motion Graphics en una sola suite.':
-      '14 professional panels. The perfect family for Motion Graphics in After Effects.',
+    '{n} paneles profesionales. Todo tu flujo de edición y Motion Graphics en una sola suite.':
+      '{n} professional panels. Your whole editing and Motion Graphics workflow in a single suite.',
 
     /* --- v6: Smooth3D y textos nuevos --- */
     'Nuevo · Smooth3D — carruseles 3D en un clic': 'New · Smooth3D — 3D carousels in one click',
@@ -259,6 +265,8 @@
     /* ── Vídeos de la comunidad ── */
     'En vídeo': 'On video',
     'en acción': 'in action',
+    'Encontré el mejor plugin para After Effects': 'I found the best plugin for After Effects',
+    'Reproducir: Encontré el mejor plugin para After Effects': 'Play: I found the best plugin for After Effects',
     'Lo que la comunidad está haciendo con la suite. ¿Grabaste uno? Pásalo por el Discord y lo sumamos aquí.':
       'What the community is making with the suite. Recorded one? Drop it in the Discord and we will add it here.',
 
@@ -283,11 +291,10 @@
       'The plugin is very good, it saves time, it is useful, it brings a lot of features together into a single plugin — a genuinely useful and tempting deal, I recommend it. There are little things, like a lot of focus on adding features when there are things to stabilise or test more thoroughly, but with time and as more people buy it, those will get found and fixed.',
     'la verdad lo recomiendo para hacer lyrics  o cosas en 3d con animaciones y aprendes a como usar cada a partado es super intuitivo,  y gracias al plugin puedo tener 5 novias 😄':
       'honestly I recommend it for doing lyrics or 3d stuff with animations, and you learn how to use every section, it is super intuitive, and thanks to the plugin I can have 5 girlfriends 😄',
-    '20% EXTRA de descuento': '20% EXTRA off',
-    '20% EXTRA de descuento gracias a': '20% EXTRA off thanks to',
+    '{n}% EXTRA de descuento': '{n}% EXTRA off',
+    '{n}% EXTRA de descuento gracias a': '{n}% EXTRA off thanks to',
     'en los tres paquetes, encima del precio ya rebajado': 'on all three packages, on top of the already reduced price',
     'La oferta termina el 24 de agosto': 'The offer ends on 24 August',
-    'Precio normal': 'Regular price',
     'Elegis dos clips y el panel monta la transicion en el corte. No es un pack cerrado: apilas los modulos que quieras y guardas tu combinacion como preset propio.': "Pick two clips and the panel builds the transition right at the cut. It's not a closed pack: stack whichever modules you want and save your combo as your own preset.",
     '11 modulos apilables: deslizar, zoom, giro, glitch, barrido, destello y mas': '11 stackable modules: slide, zoom, spin, glitch, wipe, flash and more',
     'Editor de curva de velocidad, como un mini SmoothCurves': 'A speed-curve editor, like a mini SmoothCurves',
