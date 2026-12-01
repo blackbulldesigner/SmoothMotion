@@ -331,5 +331,31 @@
     'Sí, entrar a DowP': 'Yes, go to DowP',
     'No, volver a SmoothMotion': 'No, back to SmoothMotion',
     'Webs amigas': 'Friend sites',
+
+    /* ── LuckyTools (herramienta amiga) ── */
+    'Logo de LuckyTools': 'LuckyTools logo',
+    'plugin todo en uno para Premiere': 'all-in-one plugin for Premiere',
+    'Por editores, para editores': 'By editors, for editors',
+    'El plugin de edición premium.': 'The premium editing plugin.',
+    'Todo en uno.': 'All-in-one.',
+    '¿Qué es LuckyTools?': 'What is LuckyTools?',
+    'LuckyTools es un plugin todo en uno para Premiere Pro que automatiza lo tedioso para que te concentres en lo creativo. No es mío — es de un amigo, hecho por editores y para editores, y quiero que llegue a más gente.':
+      'LuckyTools is an all-in-one plugin for Premiere Pro that automates the tedious parts so you can focus on the creative ones. It isn\'t mine — it\'s a friend\'s, made by editors for editors, and I want more people to find it.',
+    'Una sola barra para paneles, efectos, presets y acciones.': 'A single bar for panels, effects, presets and actions.',
+    'Dibuja el encuadre y conviértelo en zoom o movimiento.': 'Draw the framing and turn it into a zoom or a move.',
+    'Detecta los silencios y los quita o los desactiva.': 'Finds the silences and removes or disables them.',
+    'Cambia de cámara según quién habla, ideal para podcasts.': 'Switches cameras based on who is talking, ideal for podcasts.',
+    'Da forma a la aceleración de tus animaciones.': 'Shape how your animations accelerate.',
+    '25 posiciones de ancla sin que el clip salte.': '25 anchor positions without the clip jumping.',
+    'Ordena el proyecto en bins, filtros y colores.': 'Sort your project into bins, filters and colors.',
+    'Notas, tareas y timecodes al lado de tu edición.': 'Notes, tasks and timecodes next to your edit.',
+    '¿Entrar a LuckyTools?': 'Go to LuckyTools?',
+    'Vas a salir de SmoothMotion hacia la web oficial de LuckyTools, que se abre en una pestaña nueva.':
+      'You\'re leaving SmoothMotion for the official LuckyTools website, which opens in a new tab.',
+    'Sí, entrar a LuckyTools': 'Yes, go to LuckyTools',
+    'LuckySuite, la suite de LuckyTools para Premiere Pro': 'LuckySuite, the LuckyTools suite for Premiere Pro',
+    'Premiere Pro 2026 (v26) o superior': 'Premiere Pro 2026 (v26) or later',
+    'Premiere en español o inglés': 'Premiere in Spanish or English',
+    'Solo Windows, de momento': 'Windows only, for now',
   });
 })();
