@@ -536,7 +536,7 @@ footer {
   transition: max-height 0.35s ease, padding 0.35s ease;
 }
 .mobile-nav.open {
-  max-height: 480px;
+  max-height: 560px;
   padding: 16px 24px 24px;
 }
 .mob-link {
@@ -1279,8 +1279,8 @@ body.modal-open { overflow: hidden; }
   .tiers-grid { grid-template-columns: 1fr; max-width: 420px; }
 }
 
-/* 900 y no 768: con 6 enlaces + idioma + Comprar el menú ya no entra antes */
-@media (max-width: 900px) {
+/* 1020 y no 768: con 7 enlaces + idioma + Comprar el menú ya no entra antes */
+@media (max-width: 1020px) {
   .hamburger { display: flex; }
   .nav-links a:not(.btn) { display: none; }
   .nav-links .btn { display: none; }
@@ -1416,7 +1416,17 @@ body.modal-open { overflow: hidden; }
 }
 
 /* ── El botón de la página ─────────────────────────────── */
-.dp-launch-wrap { display: flex; justify-content: center; margin-top: 30px; }
+.friends-launch {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 30px auto 0;
+  max-width: 900px;
+}
+/* Al ir de lado, el de DowP se aprieta un poco para caber en media tarjeta */
+.friends-launch .dp-launch { gap: 13px; }
+.friends-launch .dp-launch-sub { font-size: 16px; }
+.friends-launch .dp-launch-go { font-size: 13px; margin-left: auto; padding: 8px 10px; }
 .dp-launch {
   align-items: center;
   background-color: #070907;
@@ -1493,8 +1503,8 @@ body.modal-open { overflow: hidden; }
   100% { transform: translate(0, 0);       filter: none; }
 }
 
-/* Onda de píxeles (canvas que crea main.js) */
-.dp-wave {
+/* Onda de la transición (canvas que crea main.js) */
+.portal-wave {
   height: 100%;
   inset: 0;
   position: fixed;
@@ -1740,14 +1750,14 @@ body.modal-open { overflow: hidden; }
 /* ── Animaciones del portal ────────────────────────────────
    Entrada: raya brillante que se abre (monitor encendiéndose) y el contenido
    "arranca" por partes. Salida: se cierra en una raya y luego un punto. */
-.dp-portal.is-crt-on .dp-screen { animation: dp-crt-on .62s cubic-bezier(.2,.7,.2,1) both; }
-.dp-portal.is-crt-on .dp-flash  { animation: dp-flash-on .62s ease-out both; }
-.dp-portal.is-crt-on .dp-boot {
+.dp-portal.is-on .dp-screen { animation: dp-crt-on .62s cubic-bezier(.2,.7,.2,1) both; }
+.dp-portal.is-on .dp-flash  { animation: dp-flash-on .62s ease-out both; }
+.dp-portal.is-on .dp-boot {
   animation: dp-boot-in .42s steps(6) backwards;
   animation-delay: calc(420ms + var(--i, 0) * 110ms);
 }
-.dp-portal.is-crt-off .dp-screen { animation: dp-crt-off .44s ease-in both; }
-.dp-portal.is-crt-off .dp-flash  { animation: dp-flash-off .44s ease-in both; }
+.dp-portal.is-off .dp-screen { animation: dp-crt-off .44s ease-in both; }
+.dp-portal.is-off .dp-flash  { animation: dp-flash-off .44s ease-in both; }
 
 @keyframes dp-crt-on {
   0%   { opacity: 0; transform: scale(1, .004); filter: brightness(3); }
@@ -1824,4 +1834,316 @@ body.modal-open { overflow: hidden; }
   .dp-launch:hover .dp-launch-logo, .dp-launch.is-launching, .nav-dowp.is-launching { animation: none; }
   .dp-ticker { white-space: normal; }
   .dp-dup { display: none; }
+}
+
+/* ==========================================
+   LuckyTools — herramienta amiga
+   Mismo esquema que DowP (botón + portal) con el estilo de su web
+   (getluckytools.com): negro, naranja y morado, tipografía Outfit y esquinas
+   redondas. Prefijo lt-. La transición del trébol la maneja main.js.
+   ========================================== */
+.lt-launch,
+.lt-portal {
+  --lt-orange:  #ff9d00;
+  --lt-amber:   #ffad28;
+  --lt-purple:  #7c6ff7;
+  --lt-lilac:   #c2a6ff;
+  --lt-bg:      #0b0b0b;
+  --lt-card:    #151515;
+  --lt-line:    rgba(255,255,255,.09);
+  --lt-text:    #f0f0f0;
+  --lt-muted:   #a8a8a8;
+}
+
+/* ── El botón de la página, al lado del de DowP ────────── */
+.lt-launch {
+  align-items: center;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255,157,0,.20), transparent 55%),
+    radial-gradient(120% 140% at 100% 100%, rgba(124,111,247,.22), transparent 55%),
+    var(--lt-bg);
+  border: 1px solid var(--lt-line);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  color: var(--lt-text);
+  cursor: pointer;
+  display: flex;
+  font-family: 'Inter', sans-serif;
+  gap: 16px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 14px 18px 14px 16px;
+  position: relative;
+  text-align: left;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  width: 100%;
+}
+.lt-launch:hover {
+  border-color: rgba(255,157,0,.55);
+  box-shadow: 0 16px 38px rgba(255,157,0,.16);
+  transform: translateY(-2px);
+}
+.lt-launch:active { transform: translateY(0) scale(.985); }
+.lt-launch:focus-visible { outline: 2px solid var(--lt-orange); outline-offset: 4px; }
+.lt-launch-logo {
+  border-radius: 14px;
+  flex-shrink: 0;
+  height: 64px;
+  object-fit: cover;
+  transition: transform .5s cubic-bezier(.3,1.6,.5,1);
+  width: 64px;
+}
+.lt-launch:hover .lt-launch-logo { transform: rotate(90deg); }
+.lt-launch-txt { display: flex; flex-direction: column; min-width: 0; }
+.lt-launch-kicker { color: var(--lt-amber); font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+.lt-launch-title { font-family: 'Outfit', 'Inter', sans-serif; font-size: 27px; font-weight: 800; letter-spacing: -.6px; line-height: 1.15; margin: 3px 0 4px; }
+.lt-launch-title b { color: var(--lt-purple); font-weight: 800; }
+.lt-launch-sub { color: var(--lt-muted); font-size: 13px; line-height: 1.3; }
+.lt-launch-go {
+  background: var(--lt-orange);
+  border-radius: 10px;
+  color: #0b0b0b;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+  margin-left: auto;
+  padding: 10px 14px;
+  transition: background .2s ease;
+}
+.lt-launch:hover .lt-launch-go { background: var(--lt-amber); }
+
+/* Al pulsar: el trébol gira y se encoge justo antes de brotar */
+.lt-launch.is-launching { animation: lt-press .34s ease both; }
+.lt-launch.is-launching .lt-launch-logo { transform: rotate(180deg) scale(.82); }
+.nav-lucky.is-launching { animation: lt-press .34s ease both; }
+@keyframes lt-press {
+  40%  { transform: scale(.96); filter: brightness(1.25); }
+  100% { transform: scale(1); filter: none; }
+}
+
+/* ── El portal ─────────────────────────────────────────── */
+.lt-portal {
+  background: var(--lt-bg);
+  inset: 0;
+  overflow: hidden;
+  position: fixed;
+  z-index: 1500;
+}
+.lt-portal[hidden] { display: none; }
+/* Dos luces que respiran: naranja arriba a la izquierda, morado abajo */
+.lt-portal::before,
+.lt-portal::after {
+  border-radius: 50%;
+  content: '';
+  filter: blur(90px);
+  height: 46vmax;
+  pointer-events: none;
+  position: absolute;
+  width: 46vmax;
+}
+.lt-portal::before { animation: lt-drift 14s ease-in-out infinite alternate; background: rgba(255,157,0,.17); left: -14vmax; top: -16vmax; }
+.lt-portal::after  { animation: lt-drift 17s ease-in-out infinite alternate-reverse; background: rgba(124,111,247,.20); bottom: -18vmax; right: -12vmax; }
+@keyframes lt-drift { to { transform: translate(6vmax, 4vmax) scale(1.12); } }
+
+.lt-screen {
+  color: var(--lt-text);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  height: 100%;
+  line-height: 1.6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  scrollbar-color: rgba(255,157,0,.5) transparent;
+  z-index: 1;
+}
+.lt-portal ::selection { background: var(--lt-purple); color: #fff; }
+
+.lt-topbar {
+  align-items: center;
+  backdrop-filter: blur(14px);
+  background: rgba(11,11,11,.78);
+  border-bottom: 1px solid var(--lt-line);
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 12px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.lt-back,
+.lt-no-btn {
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--lt-line);
+  border-radius: 10px;
+  color: var(--lt-text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 14px;
+  transition: background .2s ease, border-color .2s ease;
+}
+.lt-back:hover, .lt-no-btn:hover { background: rgba(124,111,247,.18); border-color: var(--lt-purple); }
+.lt-back:focus-visible, .lt-no-btn:focus-visible { outline: 2px solid var(--lt-purple); outline-offset: 3px; }
+.lt-topbar-note { color: var(--lt-muted); font-size: 13px; text-align: right; }
+
+.lt-inner { margin: 0 auto; max-width: 1080px; padding: 34px 24px 56px; }
+
+/* ── Cabecera ── */
+.lt-masthead { align-items: center; display: flex; gap: 22px; margin-bottom: 26px; }
+.lt-logo {
+  border-radius: 22px;
+  box-shadow: 0 14px 44px rgba(255,157,0,.28);
+  flex-shrink: 0;
+  height: 96px;
+  object-fit: cover;
+  width: 96px;
+}
+.lt-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.lt-pill {
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--lt-line);
+  border-radius: 8px;
+  color: #cfcfcf;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  text-transform: uppercase;
+}
+.lt-pill.is-gold { background: rgba(255,190,58,.10); border-color: rgba(255,190,58,.42); color: #ffd48a; }
+.lt-title {
+  color: var(--lt-text);
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-size: clamp(34px, 5.4vw, 56px);
+  font-weight: 800;
+  letter-spacing: -1.6px;
+  line-height: 1.02;
+}
+.lt-sub { color: var(--lt-muted); font-size: 18px; margin-top: 6px; }
+.lt-sub b { color: var(--lt-purple); font-family: 'Outfit', 'Inter', sans-serif; font-weight: 800; }
+
+/* ── Tarjetas ── */
+.lt-grid { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) 360px; }
+.lt-card { background: rgba(21,21,21,.82); border: 1px solid var(--lt-line); border-radius: 18px; padding: 24px; }
+.lt-card h3 { color: var(--lt-text); font-family: 'Outfit', 'Inter', sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.4px; margin-bottom: 10px; }
+.lt-card p { color: var(--lt-muted); margin-bottom: 18px; }
+.lt-tools { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; }
+.lt-tools li {
+  background: rgba(255,255,255,.035);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 12px 14px;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.lt-tools li:hover { border-color: rgba(255,157,0,.4); transform: translateY(-2px); }
+.lt-tools b { color: var(--lt-orange); display: block; font-family: 'Outfit', 'Inter', sans-serif; font-size: 16px; font-weight: 700; }
+.lt-tools span { color: #bdbdbd; font-size: 13.5px; line-height: 1.45; }
+
+/* ── La decisión ── */
+.lt-cta {
+  background:
+    radial-gradient(130% 80% at 100% 0%, rgba(124,111,247,.20), transparent 60%),
+    rgba(21,21,21,.9);
+  border-color: rgba(124,111,247,.38);
+}
+.lt-choices { display: grid; gap: 10px; margin-bottom: 18px; }
+.lt-big-btn {
+  background: var(--lt-orange);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(255,157,0,.22);
+  color: #0b0b0b;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 14px 18px;
+  text-align: center;
+  transition: background .2s ease, transform .2s ease;
+}
+.lt-big-btn:hover { background: var(--lt-amber); transform: translateY(-2px); }
+.lt-big-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.lt-no-btn { padding: 12px 14px; }
+.lt-shot { border: 1px solid var(--lt-line); border-radius: 14px; display: block; overflow: hidden; }
+.lt-shot img { aspect-ratio: 16 / 9; display: block; height: auto; object-fit: cover; transition: transform .4s ease; width: 100%; }
+.lt-shot:hover img, .lt-shot:focus-visible img { transform: scale(1.04); }
+.lt-shot:focus-visible { outline: 2px solid var(--lt-orange); outline-offset: 3px; }
+.lt-reqs { color: #cfcfcf; display: grid; font-size: 13.5px; gap: 6px; list-style: none; margin-top: 16px; }
+.lt-reqs li { align-items: center; display: flex; gap: 9px; }
+.lt-reqs li::before { background: var(--lt-purple); border-radius: 50%; content: ''; flex-shrink: 0; height: 7px; width: 7px; }
+
+/* ── Animaciones ───────────────────────────────────────────
+   Entrada: el contenido sube por partes mientras se desvanece el trébol.
+   Salida: se hunde y se apaga; main.js abre el hueco con forma de trébol. */
+.portal-wave.is-fading { opacity: 0; transition: opacity .4s ease; }
+.lt-portal.is-on .lt-in {
+  animation: lt-rise .7s cubic-bezier(.16,1,.3,1) backwards;
+  animation-delay: calc(90ms + var(--i, 0) * 85ms);
+}
+.lt-portal.is-on .lt-logo { animation: lt-sprout .9s cubic-bezier(.3,1.5,.5,1) .18s backwards; }
+.lt-portal.is-off .lt-screen { animation: lt-sink .34s ease-in both; }
+@keyframes lt-rise   { from { opacity: 0; transform: translateY(34px); } }
+@keyframes lt-sprout { from { transform: rotate(-200deg) scale(0); } }
+@keyframes lt-sink   { to { filter: blur(6px); opacity: 0; transform: scale(.95); } }
+.lt-portal.is-fade-in  { animation: dp-fade .2s ease both; }
+.lt-portal.is-fade-out { animation: dp-fade .18s ease reverse both; }
+
+/* Pestaña del menú */
+.nav-lucky::before {
+  background: #ff9d00;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #ff9d00;
+  content: '';
+  display: inline-block;
+  height: 6px;
+  margin-right: 7px;
+  vertical-align: middle;
+  width: 6px;
+}
+.nav-links a.nav-lucky:hover, .mob-link.nav-lucky:hover { color: #ff9d00; }
+
+/* Su botón 88x31 del pie (no tienen gif: va hecho con su logo) */
+.footer-buttons a.lt-88 {
+  align-items: center;
+  background: #0b0b0b;
+  border: 1px solid #ff9d00;
+  color: #fff;
+  display: flex;
+  font: 800 10px/1 'Outfit', 'Inter', sans-serif;
+  height: 31px;
+  overflow: hidden;
+  width: 88px;
+}
+.lt-88 img { height: 29px; image-rendering: auto; object-fit: cover; width: 29px; }
+.lt-88 span { flex: 1; text-align: center; }
+
+@media (max-width: 860px) {
+  .lt-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .lt-topbar { padding: 10px 16px; }
+  .lt-topbar-note { display: none; }
+  .lt-inner { padding: 24px 16px 44px; }
+  .lt-masthead { align-items: flex-start; gap: 14px; }
+  .lt-logo { border-radius: 16px; height: 62px; width: 62px; }
+  .lt-sub { font-size: 16px; }
+  .lt-card { padding: 18px; }
+  .lt-tools { grid-template-columns: minmax(0, 1fr); }
+  .lt-launch { gap: 12px; padding: 12px; }
+  .lt-launch-logo { height: 48px; width: 48px; }
+  .lt-launch-title { font-size: 22px; }
+  .lt-launch-go { padding: 9px 11px; }
+}
+@media (max-width: 380px) {
+  .lt-launch-go > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-portal::before, .lt-portal::after,
+  .lt-launch.is-launching, .nav-lucky.is-launching { animation: none; }
+  .lt-launch:hover .lt-launch-logo, .lt-launch.is-launching .lt-launch-logo { transform: none; }
+}
+
+/* Los dos botones, uno debajo del otro cuando ya no caben de lado */
+@media (max-width: 960px) {
+  .friends-launch { grid-template-columns: minmax(0, 520px); justify-content: center; }
 }

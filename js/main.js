@@ -722,58 +722,33 @@ const VOICES = [
 
 
 /* ==========================================================
-   DowP — PORTAL CON TRANSICIÓN
+   PORTALES DE WEBS AMIGAS (DowP y LuckyTools)
    ----------------------------------------------------------
-   El botón de DowP (y la pestaña del menú) no llevan a una sección: abren
-   #dowpPortal, un "mundo" a pantalla completa con el estilo de su web.
+   El botón de cada amigo (y su pestaña del menú) no llevan a una sección:
+   abren un "mundo" a pantalla completa con el estilo de su web.
 
-   Entrada: el botón parpadea, una onda de píxeles verdes sale de él y tapa la
-   página, y el portal se enciende como un monitor CRT (la raya brillante y el
-   arranque por partes están en el CSS, clase .is-crt-on).
-   Salida: el monitor se apaga (.is-crt-off) y una onda de píxeles azules
-   destapa SmoothMotion desde el centro, donde se apagó.
+   createPortal() es el motor común: historial, foco, bloqueo de la página y
+   el orden de la transición. Lo propio de cada amigo son sus dos ondas:
+     cover(x, y) -> tapa la página saliendo desde el botón pulsado
+     reveal()    -> destapa SmoothMotion al volver
+   y lo que haga su CSS con .is-on (encender) e .is-off (apagar).
 
-   #dowp en la URL abre el portal directo; Atrás del navegador o Esc vuelven.
-   Con "reducir movimiento" todo queda en un fundido corto.
+   #dowp o #luckytools en la URL abren su portal directo; Atrás del navegador
+   o Esc vuelven. Con "reducir movimiento" todo queda en un fundido corto.
    ========================================================== */
 (function () {
-  const portal = document.getElementById('dowpPortal');
-  if (!portal) return;
-
-  const HASH = '#dowp';
-  const SHOT = 'https://marckdp.github.io/DowP/img/avanzado.png';
-  const GREENS = ['#b8e640', '#00b030', '#007828', '#b8e640', '#1e241b'];
-  const BLUES = ['#3b82f6', '#60a5fa', '#1d4ed8', '#38bdf8', '#272d3f'];
-  const DARK = '#070907';
-  const OPENERS = '[data-dowp-open], a[href="#dowp"]';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const screenEl = portal.querySelector('.dp-screen');
-
-  let state = 'closed';      // closed | opening | open | closing
-  let want = 'closed';       // lo último que pidió el visitante (botones o Atrás/Adelante)
-  let opener = null;         // a quién devolverle el foco al volver
-  let pushed = false;        // ¿el #dowp del historial lo puso este script?
-  let preloaded = false;
-
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // La captura pesa ~130 KB: solo se baja cuando alguien apunta al botón.
-  function preload() {
-    if (preloaded) return;
-    preloaded = true;
-    new Image().src = SHOT;
-  }
-
-  /* Onda de píxeles sobre un canvas a pantalla completa.
-     'cover':  los bloques salen desde (x, y) y dejan la pantalla a oscuras.
-     'reveal': la pantalla empieza tapada y los bloques se van destapando.
-     Cada bloque crece o se encoge en dos saltos, para que se vea pixelado.
-     El canvas se crea y (en 'reveal') se pinta tapado en el acto; la promesa
-     devuelve el canvas para que quien llama lo quite cuando le convenga. */
-  function pixelWave(x, y, mode, palette, duration) {
+  /* ── Canvas a pantalla completa para las ondas ─────────────────────────
+     paint(ctx, t, w, h) dibuja el instante t (ms). El primer fotograma se
+     pinta en el acto, así al volver la página queda tapada antes de esconder
+     el portal. La promesa devuelve el canvas: quien llama decide cuándo
+     quitarlo. */
+  function runWave(duration, paint) {
     const w = window.innerWidth, h = window.innerHeight;
     const cv = document.createElement('canvas');
-    cv.className = 'dp-wave';
+    cv.className = 'portal-wave';
     cv.setAttribute('aria-hidden', 'true');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.ceil(w * dpr);
@@ -782,10 +757,51 @@ const VOICES = [
     ctx.scale(dpr, dpr);
     document.body.appendChild(cv);
 
+    function draw(t) {
+      ctx.clearRect(0, 0, w, h);
+      paint(ctx, t, w, h);
+    }
+
+    draw(0);
+    return new Promise((resolve) => {
+      let done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        draw(duration);
+        resolve(cv);
+      }
+      // Pestaña en segundo plano: requestAnimationFrame no corre, se salta la onda.
+      if (document.hidden) { finish(); return; }
+      // Seguro: con la ventana tapada el navegador puede decir que es visible y
+      // aun así no dar fotogramas. Sin esto la página se quedaría bajo el canvas.
+      setTimeout(finish, duration + 300);
+      const t0 = performance.now();
+      requestAnimationFrame(function frame(now) {
+        if (done) return;
+        const t = Math.max(0, now - t0);
+        if (t >= duration) { finish(); return; }
+        draw(t);
+        requestAnimationFrame(frame);
+      });
+    });
+  }
+
+  // Distancia del punto a la esquina más lejana: lo que hay que llegar a tapar.
+  function reach(x, y, w, h) {
+    return Math.max(Math.hypot(x, y), Math.hypot(w - x, y),
+                    Math.hypot(x, h - y), Math.hypot(w - x, h - y));
+  }
+
+  /* ── DowP: onda de píxeles ─────────────────────────────────────────────
+     'cover':  los bloques salen desde (x, y) y dejan la pantalla a oscuras.
+     'reveal': la pantalla empieza tapada y los bloques se van destapando.
+     Cada bloque crece o se encoge en dos saltos, para que se vea pixelado. */
+  function pixelWave(x, y, mode, palette, dark, duration) {
+    const w = window.innerWidth, h = window.innerHeight;
     const size = Math.max(28, Math.round(Math.min(w, h) / 16));
     const cols = Math.ceil(w / size), rows = Math.ceil(h / size);
-    const far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y),
-                         Math.hypot(x, h - y), Math.hypot(w - x, h - y));
+    const far = reach(x, y, w, h);
     const life = duration * 0.3;        // lo que tarda cada bloque
     const spread = duration - life;     // reparto de las salidas según la distancia
     const blocks = [];
@@ -795,23 +811,22 @@ const VOICES = [
         blocks.push({
           x: c * size,
           y: r * size,
-          at: spread * (d * 0.85 + Math.random() * 0.15),
+          at: spread * Math.min(1, d * 0.85 + Math.random() * 0.15),
           color: palette[(Math.random() * palette.length) | 0],
         });
       }
     }
 
-    function paint(t) {
-      ctx.clearRect(0, 0, w, h);
+    return runWave(duration, (ctx, t) => {
       for (const b of blocks) {
         const p = (t - b.at) / life;    // progreso de este bloque, 0..1
         let fill, s = size;
         if (mode === 'cover') {
           if (p <= 0) continue;
           if (p < 0.5) { fill = b.color; if (p < 0.25) s = size / 2; }
-          else fill = DARK;
+          else fill = dark;
         } else {
-          if (p <= 0) fill = DARK;
+          if (p <= 0) fill = dark;
           else if (p < 0.5) fill = b.color;
           else if (p < 0.75) { fill = b.color; s = size / 2; }
           else continue;
@@ -820,30 +835,123 @@ const VOICES = [
         ctx.fillStyle = fill;
         ctx.fillRect(b.x + o, b.y + o, s, s);
       }
-    }
-
-    paint(mode === 'cover' ? -1 : 0);
-    return new Promise((resolve) => {
-      // Pestaña en segundo plano: requestAnimationFrame no corre, se salta la onda.
-      if (document.hidden) { paint(mode === 'cover' ? Infinity : 0); resolve(cv); return; }
-      const t0 = performance.now();
-      requestAnimationFrame(function frame(now) {
-        const t = now - t0;
-        paint(t);
-        if (t < duration) requestAnimationFrame(frame);
-        else resolve(cv);
-      });
     });
   }
 
-  // Mientras el portal está abierto, la página de atrás no se desplaza ni
-  // recibe foco (inert), así el teclado y los lectores de pantalla se quedan
-  // dentro del portal.
-  function lockPage(on) {
+  /* ── LuckyTools: trébol ────────────────────────────────────────────────
+     Cuatro hojas (corazones con la punta en el centro) de radio 1. Entre hoja
+     y hoja quedan huecos que no se cierran por mucho que crezca, así que del
+     centro sale además un disco que los va llenando al final. */
+  const CLOVER = (function () {
+    const leaf = new Path2D('M0 0 C-.1 -.3 -.5 -.42 -.5 -.72 C-.5 -.9 -.38 -1 -.25 -1 ' +
+      'C-.12 -1 -.02 -.92 0 -.8 C.02 -.92 .12 -1 .25 -1 C.38 -1 .5 -.9 .5 -.72 C.5 -.42 .1 -.3 0 0 Z');
+    const all = new Path2D();
+    [45, 135, 225, 315].forEach((deg) => all.addPath(leaf, new DOMMatrix().rotate(deg)));
+    return all;
+  })();
+
+  const clamp01 = (n) => Math.max(0, Math.min(1, n));
+  const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+  const backOut = (p) => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
+
+  function drawClover(ctx, x, y, size, angle, disc) {
+    if (size <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    ctx.fill(CLOVER);
+    if (disc > 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, disc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* El trébol brota del botón con un rebote y después florece hasta taparlo
+     todo: naranja, morado y negro, uno detrás de otro. Delante van saltando
+     trebolitos sueltos. */
+  function cloverCover(x, y, duration) {
+    const far = reach(x, y, window.innerWidth, window.innerHeight);
+    const bud = Math.min(110, far * 0.16);   // tamaño del brote, antes de florecer
+    const layers = [
+      { color: '#ff9d00', at: 0,    turn: -1.9 },
+      { color: '#7c6ff7', at: 0.13, turn: -2.5 },
+      { color: '#0b0b0b', at: 0.24, turn: -3.1 },
+    ];
+    const bits = Array.from({ length: 26 }, (_, i) => ({
+      dir: (i / 26) * Math.PI * 2 + Math.random() * 0.4,
+      dist: far * (0.25 + Math.random() * 0.6),
+      size: 7 + Math.random() * 15,
+      spin: (Math.random() - 0.5) * 9,
+      at: 0.12 + Math.random() * 0.2,
+      color: ['#ff9d00', '#ffad28', '#7c6ff7', '#c2a6ff', '#ffffff'][i % 5],
+    }));
+
+    return runWave(duration, (ctx, t) => {
+      const p = t / duration;
+      for (const l of layers) {
+        const q = clamp01((p - l.at) / (1 - 0.24));   // todas tardan lo mismo
+        if (q <= 0) continue;
+        const pop = bud * backOut(clamp01(q / 0.38));
+        const bloom = easeInOut(clamp01((q - 0.3) / 0.7));
+        const size = pop + (far * 1.03 - bud) * bloom;
+        ctx.fillStyle = l.color;
+        drawClover(ctx, x, y, size, l.turn * (1 - easeOut(q)), bloom > 0.4 ? (bloom - 0.4) / 0.6 : 0);
+      }
+      for (const b of bits) {
+        const q = clamp01((p - b.at) / 0.6);
+        if (q <= 0 || q >= 1) continue;
+        const d = b.dist * easeOut(q);
+        ctx.globalAlpha = 1 - q * q;
+        ctx.fillStyle = b.color;
+        drawClover(ctx, x + Math.cos(b.dir) * d, y + Math.sin(b.dir) * d + q * q * 40,
+                   b.size * (1 - q * 0.4), b.spin * q, 0);
+      }
+      ctx.globalAlpha = 1;
+    });
+  }
+
+  // La vuelta: un hueco con forma de trébol, ribeteado en el azul de
+  // SmoothMotion, se abre en el centro y destapa la página.
+  function cloverReveal(duration) {
+    const x = window.innerWidth / 2, y = window.innerHeight / 2;
+    const far = reach(x, y, window.innerWidth, window.innerHeight);
+    const rings = [
+      { color: '#1d4ed8', lead: 0.16 },
+      { color: '#3b82f6', lead: 0.10 },
+      { color: '#38bdf8', lead: 0.045 },
+    ];
+    return runWave(duration, (ctx, t, w, h) => {
+      const p = t / duration;
+      ctx.fillStyle = '#0b0b0b';
+      ctx.fillRect(0, 0, w, h);
+      const shape = (q) => {
+        const g = easeInOut(clamp01(q));
+        drawClover(ctx, x, y, far * 1.03 * g, 2.2 * (1 - easeOut(clamp01(q))), g > 0.35 ? (g - 0.35) / 0.65 : 0);
+      };
+      for (const r of rings) {
+        ctx.fillStyle = r.color;
+        shape(p + r.lead * Math.min(1, p * 4));
+      }
+      ctx.globalCompositeOperation = 'destination-out';
+      shape(p);
+      ctx.globalCompositeOperation = 'source-over';
+    });
+  }
+
+  /* ── Bloqueo de la página ──────────────────────────────────────────────
+     Mientras haya un portal abierto, lo de atrás no se desplaza ni recibe foco
+     (inert), así el teclado y los lectores de pantalla se quedan dentro. */
+  const shown = new Set();
+  function syncPage() {
+    const on = shown.size > 0;
     document.body.classList.toggle('modal-open', on);
     for (const el of document.body.children) {
-      if (el === portal || el.tagName === 'SCRIPT' || el.classList.contains('dp-wave')) continue;
-      if (on) el.setAttribute('inert', '');
+      if (el.tagName === 'SCRIPT' || el.classList.contains('portal-wave')) continue;
+      if (on && !shown.has(el)) el.setAttribute('inert', '');
       else el.removeAttribute('inert');
     }
   }
@@ -856,121 +964,177 @@ const VOICES = [
     return [window.innerWidth / 2, window.innerHeight / 2];
   }
 
-  async function open(from, instant) {
-    if (state !== 'closed') return;
-    state = 'opening';
-    opener = from || null;
-    preload();
-    const calm = reduced.matches;
+  /* ── Motor común ───────────────────────────────────────────────────────
+     cfg: id, hash, images (se bajan al apuntar al botón), enterMs / exitMs (lo
+     que duran .is-on e .is-off en el CSS), cover, reveal y dropCover. */
+  function createPortal(cfg) {
+    const portal = document.getElementById(cfg.id);
+    if (!portal) return;
 
-    let cv = null;
-    if (!calm && !instant) {
-      const [x, y] = centerOf(from);
-      if (from) {
-        from.classList.add('is-launching');
-        await wait(160);                // deja ver el parpadeo antes de la onda
+    const HASH = cfg.hash;
+    const OPENERS = '[data-portal-open="' + HASH.slice(1) + '"], a[href="' + HASH + '"]';
+    const screenEl = portal.querySelector('[data-portal-screen]');
+    const backBtn = portal.querySelector('[data-portal-close]');
+
+    let state = 'closed';      // closed | opening | open | closing
+    let want = 'closed';       // lo último que pidió el visitante (botones o Atrás/Adelante)
+    let opener = null;         // a quién devolverle el foco al volver
+    let pushed = false;        // ¿el # del historial lo puso este script?
+    let preloaded = false;
+
+    // Las capturas pesan: solo se bajan cuando alguien apunta al botón.
+    function preload() {
+      if (preloaded) return;
+      preloaded = true;
+      (cfg.images || []).forEach((src) => { new Image().src = src; });
+    }
+
+    async function open(from, instant) {
+      if (state !== 'closed') return;
+      state = 'opening';
+      opener = from || null;
+      preload();
+      const calm = reduced.matches;
+
+      let cv = null;
+      if (!calm && !instant) {
+        const [x, y] = centerOf(from);
+        if (from) {
+          from.classList.add('is-launching');
+          await wait(160);              // deja ver el gesto del botón antes de la onda
+        }
+        cv = await cfg.cover(x, y);
+        if (from) from.classList.remove('is-launching');
       }
-      cv = await pixelWave(x, y, 'cover', GREENS, 760);
-      if (from) from.classList.remove('is-launching');
+
+      shown.add(portal);
+      syncPage();
+      portal.hidden = false;
+      portal.classList.add(calm ? 'is-fade-in' : 'is-on');
+      screenEl.scrollTop = 0;
+      if (cv) cfg.dropCover(cv);
+
+      await wait(calm ? 200 : cfg.enterMs);
+      state = 'open';
+      if (backBtn) backBtn.focus({ preventScroll: true });
+      // Si pidieron volver mientras se abría, se cierra ya.
+      if (want === 'closed') close();
     }
 
-    lockPage(true);
-    portal.hidden = false;
-    screenEl.scrollTop = 0;
-    portal.classList.add(calm ? 'is-fade-in' : 'is-crt-on');
+    async function close() {
+      if (state !== 'open') return;
+      state = 'closing';
+      const calm = reduced.matches;
+      portal.classList.remove('is-on', 'is-fade-in');
+      portal.classList.add(calm ? 'is-fade-out' : 'is-off');
+      await wait(calm ? 180 : cfg.exitMs);
+
+      // reveal() deja la pantalla tapada en el acto: se esconde el portal y se
+      // suelta la página por debajo sin que se note el cambio.
+      const wave = calm ? null : cfg.reveal();
+      portal.hidden = true;
+      portal.classList.remove('is-off', 'is-fade-out');
+      shown.delete(portal);
+      syncPage();
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+      if (wave) (await wave).remove();
+
+      state = 'closed';
+      // Si le dieron a Adelante mientras se cerraba, se vuelve a abrir.
+      if (want === 'open') { open(null, true); return; }
+      // Si el navegador no quiso sacar el # del historial, se limpia la URL
+      // para que al recargar no se abra el portal solo.
+      if (location.hash === HASH) history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    // El # va al historial: así el botón Atrás del navegador (o del móvil)
+    // vuelve a SmoothMotion en vez de sacar al visitante de la web.
+    function requestOpen(from) {
+      if (state !== 'closed') return;
+      want = 'open';
+      if (location.hash !== HASH) {
+        history.pushState({ portal: HASH }, '', HASH);
+        pushed = true;
+      }
+      open(from);
+    }
+
+    // Cierra siempre en el acto. Lo del historial es aparte: si el # lo puso
+    // este script se deshace con back() (así Atrás no se queda "vacío"); el
+    // navegador puede ignorarlo, y no pasa nada porque close() ya está en marcha.
+    function requestClose() {
+      if (state !== 'open') return;
+      want = 'closed';
+      if (pushed && history.state && history.state.portal === HASH) history.back();
+      else history.replaceState(null, '', location.pathname + location.search);
+      pushed = false;
+      close();
+    }
+
+    window.addEventListener('popstate', () => {
+      want = location.hash === HASH ? 'open' : 'closed';
+      if (want === 'open' && state === 'closed') open(null, true);
+      else if (want === 'closed' && state === 'open') close();
+    });
+
+    document.addEventListener('click', (e) => {
+      const go = e.target.closest(OPENERS);
+      if (go) {
+        // Ctrl/Cmd/Shift + clic en el enlace: que el navegador haga lo suyo
+        // (la pestaña nueva se abre con el portal ya abierto).
+        if (go.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0)) return;
+        e.preventDefault();
+        requestOpen(go);
+        return;
+      }
+      const back = e.target.closest('[data-portal-close]');
+      if (back && portal.contains(back)) {
+        e.preventDefault();
+        requestClose();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state === 'open') requestClose();
+    });
+
+    ['pointerover', 'focusin', 'touchstart'].forEach((type) => {
+      document.addEventListener(type, (e) => {
+        if (!preloaded && e.target.closest && e.target.closest(OPENERS)) preload();
+      }, { passive: true });
+    });
+
+    // Enlace directo (getsmoothmotion.com/#dowp): se abre sin la onda.
+    if (location.hash === HASH) { want = 'open'; open(null, true); }
+  }
+
+  /* ── Los amigos ────────────────────────────────────────────────────── */
+  const DOWP_DARK = '#070907';
+  createPortal({
+    id: 'dowpPortal',
+    hash: '#dowp',
+    images: ['https://marckdp.github.io/DowP/img/avanzado.png'],
+    enterMs: 640,
+    exitMs: 440,
+    cover: (x, y) => pixelWave(x, y, 'cover', ['#b8e640', '#00b030', '#007828', '#b8e640', '#1e241b'], DOWP_DARK, 760),
+    reveal: () => pixelWave(window.innerWidth / 2, window.innerHeight / 2, 'reveal',
+                            ['#3b82f6', '#60a5fa', '#1d4ed8', '#38bdf8', '#272d3f'], DOWP_DARK, 700),
     // El portal ya está pintado debajo (negro, con la raya del CRT): fuera la onda.
-    if (cv) setTimeout(() => cv.remove(), 60);
-
-    await wait(calm ? 200 : 640);
-    state = 'open';
-    const back = portal.querySelector('.dp-back');
-    if (back) back.focus({ preventScroll: true });
-    // Si pidieron volver mientras se abría, se cierra ya.
-    if (want === 'closed') close();
-  }
-
-  async function close() {
-    if (state !== 'open') return;
-    state = 'closing';
-    const calm = reduced.matches;
-    portal.classList.remove('is-crt-on', 'is-fade-in');
-    portal.classList.add(calm ? 'is-fade-out' : 'is-crt-off');
-    await wait(calm ? 180 : 440);
-
-    // pixelWave deja la pantalla tapada en el acto: se esconde el portal y se
-    // suelta la página por debajo sin que se note el cambio.
-    const wave = calm ? null :
-      pixelWave(window.innerWidth / 2, window.innerHeight / 2, 'reveal', BLUES, 700);
-    portal.hidden = true;
-    portal.classList.remove('is-crt-off', 'is-fade-out');
-    lockPage(false);
-    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
-    if (wave) (await wave).remove();
-
-    state = 'closed';
-    // Si le dieron a Adelante mientras se cerraba, se vuelve a abrir.
-    if (want === 'open') { open(null, true); return; }
-    // Si el navegador no quiso sacar el #dowp del historial, se limpia la URL
-    // para que al recargar no se abra el portal solo.
-    if (location.hash === HASH) history.replaceState(null, '', location.pathname + location.search);
-  }
-
-  // El #dowp va al historial: así el botón Atrás del navegador (o del móvil)
-  // vuelve a SmoothMotion en vez de sacar al visitante de la web.
-  function requestOpen(from) {
-    if (state !== 'closed') return;
-    want = 'open';
-    if (location.hash !== HASH) {
-      history.pushState({ dowp: true }, '', HASH);
-      pushed = true;
-    }
-    open(from);
-  }
-
-  // Cierra siempre en el acto. Lo del historial es aparte: si el #dowp lo puso
-  // este script se deshace con back() (así Atrás no se queda "vacío"); el
-  // navegador puede ignorarlo, y no pasa nada porque close() ya está en marcha.
-  function requestClose() {
-    if (state !== 'open') return;
-    want = 'closed';
-    if (pushed && history.state && history.state.dowp) history.back();
-    else history.replaceState(null, '', location.pathname + location.search);
-    pushed = false;
-    close();
-  }
-
-  window.addEventListener('popstate', () => {
-    want = location.hash === HASH ? 'open' : 'closed';
-    if (want === 'open' && state === 'closed') open(null, true);
-    else if (want === 'closed' && state === 'open') close();
+    dropCover: (cv) => setTimeout(() => cv.remove(), 60),
   });
 
-  document.addEventListener('click', (e) => {
-    const go = e.target.closest(OPENERS);
-    if (go) {
-      // Ctrl/Cmd/Shift + clic en el enlace: que el navegador haga lo suyo
-      // (la pestaña nueva se abre con el portal ya abierto).
-      if (go.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0)) return;
-      e.preventDefault();
-      requestOpen(go);
-      return;
-    }
-    if (e.target.closest('[data-dowp-close]')) {
-      e.preventDefault();
-      requestClose();
-    }
+  createPortal({
+    id: 'luckyPortal',
+    hash: '#luckytools',
+    images: ['https://i.ytimg.com/vi/Ssr-CmC9SNw/hq720.jpg'],
+    enterMs: 700,
+    exitMs: 340,
+    cover: (x, y) => cloverCover(x, y, 980),
+    reveal: () => cloverReveal(760),
+    // El negro del trébol se desvanece sobre el portal mientras sube el contenido.
+    dropCover: (cv) => {
+      cv.classList.add('is-fading');
+      setTimeout(() => cv.remove(), 420);
+    },
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state === 'open') requestClose();
-  });
-
-  ['pointerover', 'focusin', 'touchstart'].forEach((type) => {
-    document.addEventListener(type, (e) => {
-      if (!preloaded && e.target.closest && e.target.closest(OPENERS)) preload();
-    }, { passive: true });
-  });
-
-  // Enlace directo (getsmoothmotion.com/#dowp): se abre sin la onda.
-  if (location.hash === HASH) { want = 'open'; open(null, true); }
 })();

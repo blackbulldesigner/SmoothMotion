@@ -13,6 +13,12 @@
  * sin tener que guardar copias del texto.
  *
  * Para excluir algo: data-no-i18n en el elemento.
+ *
+ * Números: una clave con {n} vale para cualquier cifra ('{n} paneles' traduce
+ * "16 paneles", "17 paneles"…), así no hay que tocar el diccionario cada vez que
+ * cambia un precio o la cantidad de paneles.
+ * Negritas: cada <strong>/<span> parte la frase en trozos y cada trozo se traduce
+ * por separado, con su propia clave.
  */
 (function (global) {
   'use strict';
@@ -68,10 +74,22 @@
     if (started) apply();
   }
 
+  // Misma frase con otras cifras: se busca con {n} y se devuelven los números.
+  function lookupNumbers(k) {
+    var nums = k.match(/\d+/g);
+    if (!nums) return null;
+    var hit = MAP[k.replace(/\d+/g, '{n}')];
+    if (hit == null) return null;
+    var i = 0;
+    return hit.replace(/\{n\}/g, function () { return nums[i++]; });
+  }
+
   function lookup(s) {
     var k = keyOf(s);
     if (!k) return null;
     if (MAP[k] != null) return MAP[k];
+    var num = lookupNumbers(k);
+    if (num != null) return num;
     if (LOWER === null) {
       LOWER = Object.create(null);
       for (var mk in MAP) LOWER[mk.toLowerCase()] = MAP[mk];
@@ -149,6 +167,7 @@
   function apply(root) {
     if (current !== 'en') return;
     walk(root || document.body || document);
+    if (!root && document.head) walk(document.head);   // <title> y metas
     try { document.documentElement.setAttribute('lang', current); } catch (e) {}
   }
 
